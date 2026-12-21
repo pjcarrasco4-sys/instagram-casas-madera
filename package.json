@@ -1,0 +1,13 @@
+{
+  "name": "instagram-casas-madera",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preparar": "node scripts/preparar-imagenes.mjs",
+    "publicar": "node scripts/publicar.mjs",
+    "simular": "node scripts/publicar.mjs --simular"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.5"
+  }
+}

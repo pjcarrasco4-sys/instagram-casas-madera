@@ -1,0 +1,210 @@
+# Cola de publicaciones: se publican en este orden, una cada 3 días.
+# Cada bloque empieza con "=== <id de la imagen en WordPress>".
+# Puedes editar, reordenar o borrar bloques. La llamada a la acción y los hashtags se añaden solos (config.json).
+
+=== 3253
+Imagina el verano en tu propia casa de madera 🌿
+
+Es modular, así que se fabrica en taller mientras tú preparas la parcela. Y es de madera, así que por dentro se nota: temperatura estable, ambiente cálido y facturas de energía mucho más bajas.
+
+Lo mejor de los dos mundos, en una sola casa.
+
+=== 3757
+Un salón que da ganas de quedarse.
+
+La madera es un aislante natural: en invierno guarda el calor y en verano mantiene el fresco. Si además la casa se fabrica de forma industrializada, cada unión y cada ventana encajan al milímetro. Sin puentes térmicos, sin sorpresas.
+
+=== 3647
+Líneas nórdicas, grandes ventanales y mucha luz.
+
+Una casa modular de madera no es una casa "de catálogo y ya está": la diseñamos contigo y se fabrica con precisión de taller. Tú eliges el estilo; nosotros nos encargamos de que llegue a tiempo y con el precio que firmaste.
+
+=== 3702
+¿Una casa de fin de semana? Más fácil de lo que crees.
+
+Los módulos de madera se montan en muy poco tiempo y con mucha menos obra en la parcela: menos ruido, menos polvo y menos meses esperando. Solo te queda decidir dónde quieres desconectar.
+
+=== 3564
+Tu primera vivienda, llave en mano.
+
+Una casa de madera industrializada cumple el Código Técnico de la Edificación, es hipotecable y tiene garantía decenal, igual que una de ladrillo. La diferencia: se construye bastante más rápido y con presupuesto cerrado desde el principio.
+
+=== 3758
+Hasta el baño cuenta.
+
+En una casa modular, las instalaciones se preparan en fábrica y llegan listas para conectar. Menos improvisación en obra y acabados más limpios. La madera de la estructura no se ve aquí, pero se nota en el confort de toda la casa.
+
+=== 3646
+Madera por fuera, calma por dentro.
+
+Cada metro cúbico de madera guarda CO₂ que el árbol absorbió mientras crecía. Construir con madera es una de las formas más sencillas de tener una casa sostenible sin renunciar al diseño.
+
+=== 3579
+Un porche para ver pasar las horas ☀️
+
+Las casas de madera aguantan muy bien el paso del tiempo con un mantenimiento sencillo. Y al ser modulares, se fabrican protegidas de la lluvia y del sol, así que la madera llega a tu parcela en perfecto estado.
+
+=== 3588
+La cocina, el corazón de la casa.
+
+Espacios abiertos, luz natural y materiales cálidos. Con una casa modular de madera puedes plantear la distribución a tu medida: la estructura ligera permite grandes luces y espacios diáfanos como este.
+
+=== 3557
+Una vivienda habitual para toda la vida.
+
+Construir con madera no es construir "algo provisional": es una forma de edificar sólida, eficiente y certificada. Y la industrialización añade lo que más se agradece en una obra: plazos claros y un precio que no se mueve.
+
+=== 3704
+Sencilla, práctica y de madera de verdad.
+
+Una construcción modular se adapta a lo que necesitas: una vivienda, un espacio extra o un lugar donde guardar el coche a cubierto. Empiezas con lo que necesitas hoy y amplías mañana.
+
+=== 3634
+Dos plantas, mucho espacio y un jardín para disfrutarlo.
+
+La madera pesa mucho menos que el hormigón, así que la cimentación es más sencilla y la obra más rápida. Más tiempo viviendo tu casa y menos tiempo construyéndola.
+
+=== 3590
+Trabajar desde casa, mirando al jardín.
+
+La madera regula la humedad del ambiente de forma natural y aporta un confort acústico que se nota en el día a día. Un espacio así invita a concentrarse… y a descansar al terminar.
+
+=== 3664
+Diseño contemporáneo con alma de madera.
+
+Una casa industrializada no tiene por qué parecerlo. Fachadas limpias, volúmenes modernos y terrazas abiertas: el sistema modular se adapta al diseño, no al revés.
+
+=== 3575
+¿Parcela con desnivel? Tiene solución.
+
+Las casas modulares de madera se adaptan muy bien a terrenos complicados: menos movimiento de tierras, menos cimentación y menos obra. Ideal para una segunda residencia cerca del agua.
+
+=== 3765
+Esas tardes en el porche que estabas esperando.
+
+Una casa modular se entrega con un plazo cerrado, así que puedes planificar con tranquilidad cuándo vas a empezar a disfrutarla. Este verano, por ejemplo 😉
+
+=== 3643
+Madera, piedra y mucho verde alrededor.
+
+Las casas de madera bien aisladas pueden alcanzar la máxima calificación energética. En la práctica: menos calefacción en invierno, menos aire acondicionado en verano y más ahorro todo el año.
+
+=== 3756
+Cocina y comedor en un solo ambiente.
+
+Cuando la casa se fabrica en taller, los acabados interiores se controlan como en un producto industrial: medidas exactas, materiales de calidad y menos remates de última hora.
+
+=== 3294
+Madera oscura, sierra y piscina. Poco más que añadir.
+
+La madera envejece con dignidad: gana carácter con los años y, con el tratamiento adecuado, protege la casa del clima de montaña sin problemas.
+
+=== 3461
+Tu oficina, a diez pasos de casa.
+
+Un módulo de madera en el jardín es la forma más rápida de ganar metros: un despacho, un estudio o una habitación de invitados. Sin obras eternas y con todo el confort de la madera.
+
+=== 3641
+Cuando cae la noche, la casa se enciende ✨
+
+Una casa de madera industrializada es hermética y está bien aislada: el calor se queda dentro y el consumo baja. Que la vista sea bonita y la factura también.
+
+=== 3591
+Luz, suelo cálido y mucha calma.
+
+La madera es un material vivo que hace los espacios más acogedores. Combinada con suelo radiante y buen aislamiento, el resultado es una casa en la que apetece estar descalzo.
+
+=== 3568
+Un refugio en la sierra para todo el año.
+
+Las casas de madera son perfectas para el clima de montaña: aíslan muy bien del frío y se calientan rápido. Y al ser modulares, la obra en la parcela dura mucho menos.
+
+=== 3706
+Otra forma de vivir la naturaleza.
+
+Con la construcción modular en madera caben ideas diferentes: cabañas, refugios o alojamientos rurales que se instalan rápido y respetan el entorno.
+
+=== 3645
+Una planta, líneas rectas y nada que subir.
+
+Una casa modular en planta baja es cómoda para siempre: accesible, fácil de mantener y muy eficiente. Y con la madera como estructura, el confort térmico viene de serie.
+
+=== 3760
+Dormir bien también es cosa del material.
+
+La madera amortigua el ruido y mantiene una temperatura estable durante la noche. Sin cambios bruscos, sin humedades. Solo descanso.
+
+=== 3635
+El otoño se vive mejor en una casa de madera 🍂
+
+Aislamiento natural, ambiente cálido y una construcción que se termina en meses, no en años. ¿Te imaginas aquí cuando llegue el frío?
+
+=== 3677
+Módulos que se unen para crear una casa.
+
+Así funciona la construcción modular: piezas fabricadas en taller, transportadas y montadas en poco tiempo. Grandes cristaleras, madera por fuera y por dentro, y un precio cerrado desde el primer día.
+
+=== 3167
+Atardeceres que se ven mejor desde casa 🌅
+
+La madera conecta la casa con el paisaje como ningún otro material. Y gracias a la fabricación industrializada, ese paisaje puede estar en cualquier sitio donde tengas parcela.
+
+=== 3759
+Un rincón para cada cosa.
+
+La distribución de una casa modular se piensa contigo antes de fabricarla: dormitorios, estudio, almacenaje… Lo que dibujamos es exactamente lo que se construye.
+
+=== 3636
+Una casa de una planta rodeada de jardín.
+
+Construir en madera reduce el plazo de obra y los imprevistos. Tú te ocupas de imaginar el jardín; nosotros, de que la casa esté lista cuando te dijimos.
+
+=== 3698
+Pequeña, acogedora y 100 % madera.
+
+No hace falta una casa enorme para vivir bien. Una construcción modular de madera bien pensada aprovecha cada metro y se disfruta desde el primer día.
+
+=== 3644
+El estilo clásico también se construye en madera.
+
+Tejado a dos aguas, buhardilla y porche de entrada. La industrialización permite cualquier estilo con la misma ventaja: plazos cortos, precio cerrado y una casa eficiente.
+
+=== 3766
+Pérgola, sofá y buena compañía.
+
+Las casas modulares de madera se pueden ampliar con porches y pérgolas del mismo material, para que el exterior sea una habitación más de la casa.
+
+=== 3637
+Pequeña, mediterránea y lista para disfrutar.
+
+Una casa de madera compacta es perfecta como segunda residencia: rápida de construir, fácil de mantener y muy eficiente. Menos gastos, más fines de semana.
+
+=== 3397
+Un bungalow de madera en plena sierra.
+
+La madera maciza aguanta el frío, el sol y el paso de los años con un mantenimiento mínimo. Y se monta tan rápido que puedes estrenarlo en la misma temporada.
+
+=== 3755
+Vivir en abierto.
+
+Salón, comedor y cocina en un solo espacio, con madera en los detalles y mucha luz. La construcción modular permite estos espacios diáfanos sin perder eficiencia energética.
+
+=== 3705
+Madera oscura, cristal y naturaleza alrededor.
+
+Una casa modular de madera no tiene que ser grande para ser especial. Lo importante es cómo te hace sentir al entrar.
+
+=== 3370
+Este verano, piscina y casa de madera 🏊
+
+Un bungalow de madera es la forma más rápida de tener un espacio propio en tu parcela: para invitados, para los niños o para ti. Montaje rápido y confort desde el primer día.
+
+=== 3764
+Fachada blanca, madera natural y una pérgola para el verano.
+
+Por fuera puede tener el acabado que quieras; por dentro, la estructura de madera hace su trabajo: aislar, regular la humedad y ahorrarte energía año tras año.
+
+=== 3767
+Cuando la casa acaba en el jardín.
+
+Grandes puertas correderas, un porche de madera y luz cálida al atardecer. Una casa modular de madera pensada para vivirla por dentro y por fuera.
