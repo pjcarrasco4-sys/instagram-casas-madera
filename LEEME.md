@@ -1,4 +1,4 @@
-# Publicación automática en Instagram — Casas de Madera Madrid
+# Publicación automática en Instagram y Facebook — Casas de Madera Madrid
 
 Cada día GitHub revisa si han pasado 3 días desde la última publicación. Si es así, publica la siguiente foto de `textos.txt` con su texto, la llamada a la acción y los hashtags de `config.json`. **No gasta tokens de IA**: los textos ya están escritos.
 
@@ -9,28 +9,20 @@ Cada día GitHub revisa si han pasado 3 días desde la última publicación. Si 
 | `imagenes/` | Fotos de la web ya convertidas a JPG para Instagram. |
 | `estado.json` | Lo crea el sistema: qué se ha publicado y cuándo. |
 
-## Puesta en marcha (una sola vez, unos 20 minutos)
+## Cómo está conectado
+- App de Meta **Casas de Madera Madrid** (ID 29199028243132423), en modo desarrollo.
+- Página de Facebook **Casas de Madera Madrid** (912485905289590) vinculada a **@casasdemaderamadrid** (17841480386663571).
+- Secreto de GitHub `META_TOKEN`: token **de la página** (no caduca). Con él se publica en la página y en su Instagram.
+- El repositorio es **público** porque Meta descarga las fotos desde su URL pública. Solo contiene fotos y textos que ya están en la web.
 
-### 1. Token de Instagram
-1. Entra en <https://developers.facebook.com/apps> → **Crear app** → caso de uso **"Administrar mensajes y contenido en Instagram"**.
-2. En la app: **Instagram → Configuración de la API con inicio de sesión de Instagram**.
-3. En "Generar tokens de acceso" → **Añadir cuenta** → inicia sesión con la cuenta de Instagram de empresa y acepta los permisos.
-4. Pulsa **Generar token** y copia el token (dura 60 días; el sistema lo renueva solo, ver paso 3).
+## Si algún día hay que renovar el token
+1. [Explorador de la API Graph](https://developers.facebook.com/tools/explorer/29199028243132423/) → permisos: pages_manage_posts, pages_show_list, pages_read_engagement, instagram_basic, instagram_content_publish, business_management → **Generate Access Token**.
+2. Icono ⓘ del token → *Abrir en la herramienta de tokens de acceso* → **Extender token de acceso** → copiar el token largo.
+3. Pegarlo en el Explorador, elegir la página en *Usuario o página* y copiar el token resultante.
+4. GitHub → Settings → Secrets and variables → Actions → `META_TOKEN` → actualizar.
 
-No hace falta vincular Facebook ni publicar la app: en modo desarrollo funciona con tu propia cuenta.
-
-### 2. Subir el proyecto a GitHub
-El repositorio debe ser **público**, porque Instagram descarga las fotos desde una URL pública. Solo contiene las fotos y textos que ya están en tu web; el token va en secreto y nunca se ve.
-
-### 3. Secretos del repositorio
-En GitHub: **Settings → Secrets and variables → Actions → New repository secret**:
-- `IG_TOKEN`: el token del paso 1.
-- `GH_PAT`: un token de GitHub para renovar el de Instagram. Se crea en <https://github.com/settings/personal-access-tokens/new> → acceso solo a este repositorio → permiso **Secrets: Read and write**.
-
-### 4. Probar
-**Actions → Publicar en Instagram → Run workflow**:
-- con "Solo simular" marcado, muestra el texto sin publicar;
-- desmarcado, publica de verdad la primera foto. A partir de ahí sigue solo cada 3 días.
+## Probar
+**Actions → Publicar en Instagram y Facebook → Run workflow**: con "Solo simular" marcado muestra el texto sin publicar; desmarcado publica la siguiente foto.
 
 ## Añadir casas nuevas
 1. Sube la foto a WordPress y mira su ID (Medios → abrir la imagen → número `post=` de la URL).

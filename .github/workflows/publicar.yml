@@ -1,4 +1,4 @@
-name: Publicar en Instagram
+name: Publicar en Instagram y Facebook
 
 on:
   schedule:
@@ -24,11 +24,12 @@ jobs:
       - name: Publicar
         run: node scripts/publicar.mjs ${{ inputs.simular && '--simular' || '' }}
         env:
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          GH_TOKEN: ${{ secrets.GH_PAT }}
+          META_TOKEN: ${{ secrets.META_TOKEN }}
       - name: Guardar estado
+        if: always()
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
+          [ -f estado.json ] || exit 0
           git add estado.json
           git diff --cached --quiet || (git commit -m "Publicado en Instagram" && git push)

@@ -1,12 +1,11 @@
-// Publica en Instagram la siguiente foto de la cola si ya han pasado los días configurados.
-// Uso: npm run publicar        (necesita IG_TOKEN)
+// Publica en Instagram y en la página de Facebook la siguiente foto de la cola si ya han pasado los días configurados.
+// Uso: npm run publicar        (necesita META_TOKEN: token de la página de Facebook)
 //      npm run simular         (muestra lo que publicaría, sin tocar nada)
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { config, leerTextos } from './comun.mjs';
 
 const SIMULAR = process.argv.includes('--simular');
-const API = 'https://graph.instagram.com';
+const API = 'https://graph.facebook.com/v27.0';
 const ESTADO = 'estado.json';
 const estado = fs.existsSync(ESTADO) ? JSON.parse(fs.readFileSync(ESTADO, 'utf8')) : { publicados: [], ultima: null };
 
@@ -33,8 +32,8 @@ if (SIMULAR) {
   process.exit(0);
 }
 
-const token = process.env.IG_TOKEN;
-if (!token) throw new Error('Falta el secreto IG_TOKEN');
+const token = process.env.META_TOKEN;
+if (!token) throw new Error('Falta el secreto META_TOKEN');
 
 async function api(ruta, params = {}, metodo = 'GET') {
   const url = new URL(`${API}/${ruta}`);
@@ -42,34 +41,39 @@ async function api(ruta, params = {}, metodo = 'GET') {
   if (metodo === 'GET') url.search = cuerpo;
   const res = await fetch(url, metodo === 'POST' ? { method: 'POST', body: cuerpo } : {});
   const json = await res.json();
-  if (json.error) throw new Error(`Instagram: ${json.error.message}`);
+  if (json.error) throw new Error(`Meta: ${json.error.message}`);
   return json;
 }
 
-const { user_id, username } = await api('me', { fields: 'user_id,username' });
-const { id: contenedor } = await api(`${user_id}/media`, { image_url: imageUrl, caption }, 'POST');
+// El token es el de la página de Facebook: con él se llega también a su Instagram vinculado
+const pagina = await api('me', { fields: 'id,name,instagram_business_account{id,username}' });
+const ig = pagina.instagram_business_account;
+const errores = [];
 
-// Instagram procesa la imagen antes de poder publicarla
-for (let i = 0; i < 20; i++) {
-  const { status_code } = await api(contenedor, { fields: 'status_code' });
-  if (status_code === 'FINISHED') break;
-  if (status_code === 'ERROR' || i === 19) throw new Error(`Instagram no pudo procesar la imagen ${imageUrl} (${status_code})`);
-  await new Promise(r => setTimeout(r, 5000));
-}
-const { id: publicado } = await api(`${user_id}/media_publish`, { creation_id: contenedor }, 'POST');
-
-estado.publicados.push(post.id);
-estado.ultima = new Date().toISOString();
-fs.writeFileSync(ESTADO, JSON.stringify(estado, null, 2) + '\n');
-console.log(`✓ Publicada la imagen ${post.id} en @${username} (post ${publicado}).`);
-
-// El token caduca a los 60 días: lo renovamos y guardamos el nuevo en GitHub (si hay GH_TOKEN)
+// 1) Instagram
 try {
-  const { access_token } = await api('refresh_access_token', { grant_type: 'ig_refresh_token' });
-  if (process.env.GH_TOKEN && access_token) {
-    execFileSync('gh', ['secret', 'set', 'IG_TOKEN', '--repo', process.env.GITHUB_REPOSITORY], { input: access_token });
-    console.log('✓ Token renovado otros 60 días.');
+  if (!ig) throw new Error('la página no tiene Instagram vinculado');
+  const { id: contenedor } = await api(`${ig.id}/media`, { image_url: imageUrl, caption }, 'POST');
+  for (let i = 0; i < 20; i++) { // Instagram procesa la imagen antes de poder publicarla
+    const { status_code } = await api(contenedor, { fields: 'status_code' });
+    if (status_code === 'FINISHED') break;
+    if (status_code === 'ERROR' || i === 19) throw new Error(`no pudo procesar ${imageUrl} (${status_code})`);
+    await new Promise(r => setTimeout(r, 5000));
   }
-} catch (e) {
-  console.log(`⚠ No se pudo renovar el token: ${e.message}`);
+  const { id } = await api(`${ig.id}/media_publish`, { creation_id: contenedor }, 'POST');
+  console.log(`✓ Instagram @${ig.username}: post ${id}`);
+} catch (e) { errores.push(`Instagram: ${e.message}`); }
+
+// 2) Página de Facebook
+try {
+  const { post_id } = await api(`${pagina.id}/photos`, { url: imageUrl, message: caption }, 'POST');
+  console.log(`✓ Facebook ${pagina.name}: post ${post_id}`);
+} catch (e) { errores.push(`Facebook: ${e.message}`); }
+
+// Si al menos una red lo publicó, la foto cuenta como publicada (para no repetirla)
+if (errores.length < 2) {
+  estado.publicados.push(post.id);
+  estado.ultima = new Date().toISOString();
+  fs.writeFileSync(ESTADO, JSON.stringify(estado, null, 2) + '\n');
 }
+if (errores.length) throw new Error(errores.join(' | '));
