@@ -2,13 +2,18 @@ name: Publicar en Instagram y Facebook
 
 on:
   schedule:
-    - cron: '0 9 * * *'   # cada día a las 10:00 (11:00 en verano); el script solo publica si han pasado 3 días
+    - cron: '23 7 * * *'   # cada día; GitHub suele arrancar con horas de retraso (menos si no es a en punto). El script decide si toca
+  push:                   # al cambiar el script se ejecuta y publica lo pendiente
+    branches: [main]
+    paths: ['scripts/publicar.mjs', '.github/workflows/publicar.yml']
   workflow_dispatch:
     inputs:
       simular:
         description: 'Solo simular (no publica)'
         type: boolean
         default: true
+
+concurrency: publicar     # nunca dos ejecuciones a la vez
 
 permissions:
   contents: write

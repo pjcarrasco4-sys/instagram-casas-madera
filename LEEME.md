@@ -21,6 +21,9 @@ Cada día GitHub revisa si han pasado 3 días desde la última publicación. Si 
 3. Pegarlo en el Explorador, elegir la página en *Usuario o página* y copiar el token resultante.
 4. GitHub → Settings → Secrets and variables → Actions → `META_TOKEN` → actualizar.
 
+## Si una red falla
+Cada red se controla por separado. Se intenta 3 veces y, si sigue fallando, la foto queda en `pendientes` dentro de `estado.json` y se reintenta en la ejecución del día siguiente. El motivo del error aparece en rojo en el resumen de la ejecución (pestaña **Actions**).
+
 ## Probar
 **Actions → Publicar en Instagram y Facebook → Run workflow**: con "Solo simular" marcado muestra el texto sin publicar; desmarcado publica la siguiente foto.
 

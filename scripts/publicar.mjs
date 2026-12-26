@@ -1,34 +1,45 @@
 // Publica en Instagram y en la página de Facebook la siguiente foto de la cola si ya han pasado los días configurados.
+// Cada red se controla por separado: si una falla, la foto queda en "pendientes" y se reintenta en la siguiente ejecución.
 // Uso: npm run publicar        (necesita META_TOKEN: token de la página de Facebook)
 //      npm run simular         (muestra lo que publicaría, sin tocar nada)
 import fs from 'node:fs';
 import { config, leerTextos } from './comun.mjs';
 
 const SIMULAR = process.argv.includes('--simular');
-const API = 'https://graph.facebook.com/v27.0';
+const API = process.env.META_API ?? 'https://graph.facebook.com/v27.0';
+const PAUSA = Number(process.env.PAUSA_MS ?? 30000); // espera entre reintentos
 const ESTADO = 'estado.json';
+const REDES = ['instagram', 'facebook'];
+
 const estado = fs.existsSync(ESTADO) ? JSON.parse(fs.readFileSync(ESTADO, 'utf8')) : { publicados: [], ultima: null };
+estado.pendientes = { instagram: [], facebook: [], ...estado.pendientes };
+const guardar = () => fs.writeFileSync(ESTADO, JSON.stringify(estado, null, 2) + '\n');
+const espera = ms => new Promise(r => setTimeout(r, ms));
 
-// ¿Toca publicar hoy? (2 h de margen por si GitHub arranca tarde)
-const horas = estado.ultima ? (Date.now() - Date.parse(estado.ultima)) / 36e5 : Infinity;
-if (!SIMULAR && horas < config.diasEntrePublicaciones * 24 - 2) {
-  console.log(`Aún no toca: última publicación hace ${Math.round(horas)} h.`);
-  process.exit(0);
-}
-
-const post = leerTextos().find(p => !estado.publicados.includes(p.id));
-if (!post) { console.log('⚠ No quedan publicaciones en la cola: añade más a textos.txt.'); process.exit(0); }
-
-const caption = `${post.texto}\n\n${config.llamadaAccion}\n\n${config.hashtags}`;
 const base = process.env.IMG_BASE
   ?? `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY}/${process.env.GITHUB_REF_NAME ?? 'main'}/imagenes`;
-const imageUrl = `${base}/${post.id}.jpg`;
+const cola = leerTextos().map(p => ({
+  ...p,
+  caption: `${p.texto}\n\n${config.llamadaAccion}\n\n${config.hashtags}`,
+  imageUrl: `${base}/${p.id}.jpg`,
+}));
 
-if (caption.length > 2200 || (caption.match(/#/g) ?? []).length > 30) throw new Error(`Texto de ${post.id} demasiado largo o con más de 30 hashtags`);
-if (!fs.existsSync(`imagenes/${post.id}.jpg`)) throw new Error(`Falta imagenes/${post.id}.jpg: ejecuta npm run preparar`);
+// Se cuentan días de calendario, no horas: GitHub puede arrancar varias horas tarde
+const dia = fecha => Math.floor(new Date(fecha).getTime() / 864e5);
+const toca = !estado.ultima || dia(Date.now()) - dia(estado.ultima) >= config.diasEntrePublicaciones;
+const siguiente = cola.find(p => !estado.publicados.includes(p.id));
+const atrasados = REDES.map(red => ({ red, post: cola.find(p => p.id === estado.pendientes[red][0]) })).filter(x => x.post);
 
 if (SIMULAR) {
-  console.log(`--- SIMULACIÓN ---\nImagen: ${imageUrl}\n\n${caption}\n\n(${caption.length} caracteres)`);
+  for (const { red, post } of atrasados) console.log(`Pendiente en ${red}: ${post.id}`);
+  console.log(siguiente
+    ? `--- SIMULACIÓN (${toca ? 'toca hoy' : 'aún no toca'}) ---\nImagen: ${siguiente.imageUrl}\n\n${siguiente.caption}\n\n(${siguiente.caption.length} caracteres)`
+    : 'No quedan publicaciones en la cola.');
+  process.exit(0);
+}
+if (!siguiente) console.log('::warning::No quedan publicaciones en la cola: añade más a textos.txt.');
+if (!atrasados.length && !(toca && siguiente)) {
+  console.log(`Nada que publicar hoy (última publicación: ${estado.ultima}).`);
   process.exit(0);
 }
 
@@ -40,40 +51,78 @@ async function api(ruta, params = {}, metodo = 'GET') {
   const cuerpo = new URLSearchParams({ ...params, access_token: token });
   if (metodo === 'GET') url.search = cuerpo;
   const res = await fetch(url, metodo === 'POST' ? { method: 'POST', body: cuerpo } : {});
-  const json = await res.json();
-  if (json.error) throw new Error(`Meta: ${json.error.message}`);
+  const { error, ...json } = await res.json();
+  if (error) throw new Error(`${error.message} ${error.error_user_msg ?? ''} (código ${error.code}/${error.error_subcode ?? '-'})`);
   return json;
 }
 
-// El token es el de la página de Facebook: con él se llega también a su Instagram vinculado
-const pagina = await api('me', { fields: 'id,name,instagram_business_account{id,username}' });
-const ig = pagina.instagram_business_account;
-const errores = [];
-
-// 1) Instagram
-try {
-  if (!ig) throw new Error('la página no tiene Instagram vinculado');
-  const { id: contenedor } = await api(`${ig.id}/media`, { image_url: imageUrl, caption }, 'POST');
-  for (let i = 0; i < 20; i++) { // Instagram procesa la imagen antes de poder publicarla
-    const { status_code } = await api(contenedor, { fields: 'status_code' });
-    if (status_code === 'FINISHED') break;
-    if (status_code === 'ERROR' || i === 19) throw new Error(`no pudo procesar ${imageUrl} (${status_code})`);
-    await new Promise(r => setTimeout(r, 5000));
+async function conReintentos(nombre, fn, veces = 3) {
+  for (let i = 1; ; i++) {
+    try { return await fn(); } catch (e) {
+      if (i === veces) throw e;
+      console.log(`… ${nombre}: intento ${i} fallido: ${e.message}`);
+      await espera(PAUSA);
+    }
   }
-  const { id } = await api(`${ig.id}/media_publish`, { creation_id: contenedor }, 'POST');
-  console.log(`✓ Instagram @${ig.username}: post ${id}`);
-} catch (e) { errores.push(`Instagram: ${e.message}`); }
-
-// 2) Página de Facebook
-try {
-  const { post_id } = await api(`${pagina.id}/photos`, { url: imageUrl, message: caption }, 'POST');
-  console.log(`✓ Facebook ${pagina.name}: post ${post_id}`);
-} catch (e) { errores.push(`Facebook: ${e.message}`); }
-
-// Si al menos una red lo publicó, la foto cuenta como publicada (para no repetirla)
-if (errores.length < 2) {
-  estado.publicados.push(post.id);
-  estado.ultima = new Date().toISOString();
-  fs.writeFileSync(ESTADO, JSON.stringify(estado, null, 2) + '\n');
 }
-if (errores.length) throw new Error(errores.join(' | '));
+
+// El token es el de la página de Facebook: con él se llega también a su Instagram vinculado
+const pagina = await conReintentos('Meta', () => api('me', { fields: 'id,name,instagram_business_account{id,username}' }));
+const ig = pagina.instagram_business_account;
+
+const publicarEn = {
+  async instagram({ caption, imageUrl }) {
+    const { id: contenedor } = await api(`${ig.id}/media`, { image_url: imageUrl, caption }, 'POST');
+    for (let i = 0; ; i++) { // Instagram procesa la imagen antes de poder publicarla
+      const { status_code, status } = await api(contenedor, { fields: 'status_code,status' });
+      if (status_code === 'FINISHED') break;
+      if (status_code === 'ERROR' || i === 20) throw new Error(`no pudo procesar la imagen: ${status ?? status_code}`);
+      await espera(PAUSA / 6);
+    }
+    return (await api(`${ig.id}/media_publish`, { creation_id: contenedor }, 'POST')).id;
+  },
+  async facebook({ caption, imageUrl }) {
+    const r = await api(`${pagina.id}/photos`, { url: imageUrl, message: caption }, 'POST');
+    return r.post_id ?? r.id;
+  },
+};
+
+// A veces Meta devuelve error aunque sí haya publicado: se mira antes de cada intento para no duplicar
+async function yaPublicado(red, { texto }) {
+  const [ruta, campo] = red === 'instagram' ? [`${ig.id}/media`, 'caption'] : [`${pagina.id}/posts`, 'message'];
+  const { data = [] } = await api(ruta, { fields: campo, limit: 15 });
+  return data.some(m => m[campo]?.startsWith(texto.split('\n')[0]));
+}
+
+async function publicar(red, post) {
+  try {
+    if (red === 'instagram' && !ig) throw new Error('la página no tiene Instagram vinculado');
+    if (!fs.existsSync(`imagenes/${post.id}.jpg`)) throw new Error(`falta imagenes/${post.id}.jpg: ejecuta npm run preparar`);
+    await conReintentos(red, async () => {
+      if (await yaPublicado(red, post)) return console.log(`✓ ${red}: ${post.id} ya estaba publicada`);
+      console.log(`✓ ${red}: publicada ${post.id} (post ${await publicarEn[red](post)})`);
+    });
+    return true;
+  } catch (e) {
+    console.log(`::error title=${red} ${post.id}::${e.message.replace(/\s+/g, ' ')}`); // visible en el resumen de GitHub
+    process.exitCode = 1;
+    return false;
+  }
+}
+
+// 1) Lo que quedó pendiente en alguna red (una foto por red y ejecución)
+for (const { red, post } of atrasados) {
+  if (await publicar(red, post)) { estado.pendientes[red].shift(); guardar(); }
+}
+
+// 2) La siguiente foto de la cola, si toca
+if (toca && siguiente) {
+  const fallidas = [];
+  for (const red of REDES) if (!await publicar(red, siguiente)) fallidas.push(red);
+  if (fallidas.length < REDES.length) { // si fallan todas no se marca: mañana se vuelve a intentar entera
+    estado.publicados.push(siguiente.id);
+    estado.ultima = new Date().toISOString();
+    for (const red of fallidas) estado.pendientes[red].push(siguiente.id);
+    guardar();
+  }
+}
