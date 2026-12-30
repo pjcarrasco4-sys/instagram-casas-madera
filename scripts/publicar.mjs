@@ -1,6 +1,6 @@
 // Publica en Instagram y en la página de Facebook la siguiente foto de la cola si ya han pasado los días configurados.
 // Cada red se controla por separado: si una falla, la foto queda en "pendientes" y se reintenta en la siguiente ejecución.
-// Uso: npm run publicar        (necesita META_TOKEN: token de la página de Facebook)
+// Uso: npm run publicar        (necesita META_TOKEN: token del usuario del sistema "publicador")
 //      npm run simular         (muestra lo que publicaría, sin tocar nada)
 import fs from 'node:fs';
 import { config, leerTextos } from './comun.mjs';
@@ -43,7 +43,7 @@ if (!atrasados.length && !(toca && siguiente)) {
   process.exit(0);
 }
 
-const token = process.env.META_TOKEN;
+let token = process.env.META_TOKEN;
 if (!token) throw new Error('Falta el secreto META_TOKEN');
 
 async function api(ruta, params = {}, metodo = 'GET') {
@@ -66,8 +66,16 @@ async function conReintentos(nombre, fn, veces = 3) {
   }
 }
 
-// El token es el de la página de Facebook: con él se llega también a su Instagram vinculado
-const pagina = await conReintentos('Meta', () => api('me', { fields: 'id,name,instagram_business_account{id,username}' }));
+// Con el token del usuario del sistema se pide el de la página, que es el que publica en ella y en su Instagram vinculado
+const pagina = await conReintentos('Meta', async () => {
+  const p = await api(config.pagina, { fields: 'id,name,access_token,instagram_business_account{id,username}' });
+  if (!p.access_token) throw new Error('META_TOKEN no da acceso a publicar en la página');
+  return p;
+}).catch(e => {
+  console.log(`::error title=Conexión con Meta::${e.message.replace(/\s+/g, ' ')}`); // visible en el resumen de GitHub
+  process.exit(1);
+});
+token = pagina.access_token;
 const ig = pagina.instagram_business_account;
 
 const publicarEn = {
